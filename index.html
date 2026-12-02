@@ -548,6 +548,7 @@
   var quoteFilter = { status: '', billingStatus: '', clientId: '', printerId: '', minProfit: '', maxProfit: '', from: '', to: '' };
   var worksheetShowAll = false; // Work Sheet defaults to just in-production orders (Accepted/Printing); toggle to also see Completed ones
   var manualQuoteDraft = null; // working copy for the "+ New quote (without Calculator)" form
+  var manualQuoteEditingId = null; // set while that form is editing an existing manual quote in place, so Save updates it instead of creating a new one (mirrors calcEditingQuoteId)
 
   function defaultSpSettings(){
     return {
@@ -1319,17 +1320,38 @@
     if(!dbNS) return;
     var snap = freezeManualQuote();
     var now = new Date().toISOString();
-    snap.startDate = '';
-    snap.status = 'Draft';
-    snap.billingStatus = 'Not invoiced';
-    snap.quoteNumber = nextSpQuoteNumber();
-    snap.createdAt = now; snap.updatedAt = now;
-    snap.completedQuantity = 0;
-    snap.legsCompleted = [];
-    dbNS.collection('spQuotes').add(snap).then(function(ref){
-      bumpSpQuoteCounter();
-      go('spQuoteView', { id: ref.id });
-    });
+    // Editing an existing manual quote (manualQuoteEditingId set, same idea as calcEditingQuoteId
+    // in saveQuoteFromCalc above) updates that quote in place instead of creating a new one —
+    // carrying forward everything that isn't part of this form: status, billing status, the
+    // quote number, when it was first created, whether it's already been converted to an
+    // invoice, its start date, and Work Sheet progress (clamped down if the quantity shrank).
+    if(manualQuoteEditingId){
+      var existing = spQuotes.find(function(q){ return q.id === manualQuoteEditingId; });
+      snap.quoteDate = existing ? existing.quoteDate : snap.quoteDate;
+      snap.startDate = existing ? existing.startDate || '' : '';
+      snap.status = existing ? existing.status : 'Draft';
+      snap.billingStatus = existing ? quoteBillingStatus(existing) : 'Not invoiced';
+      snap.quoteNumber = existing ? existing.quoteNumber : nextSpQuoteNumber();
+      snap.createdAt = existing ? existing.createdAt : now;
+      snap.updatedAt = now;
+      snap.convertedToInvoiceNumber = existing ? existing.convertedToInvoiceNumber : null;
+      snap.completedQuantity = reconcileCompletedQuantity(existing ? existing.completedQuantity : 0, snap.quantity);
+      snap.legsCompleted = [];
+      dbNS.doc('spQuotes/' + manualQuoteEditingId).set(snap);
+      go('spQuoteView', { id: manualQuoteEditingId });
+    } else {
+      snap.startDate = '';
+      snap.status = 'Draft';
+      snap.billingStatus = 'Not invoiced';
+      snap.quoteNumber = nextSpQuoteNumber();
+      snap.createdAt = now; snap.updatedAt = now;
+      snap.completedQuantity = 0;
+      snap.legsCompleted = [];
+      dbNS.collection('spQuotes').add(snap).then(function(ref){
+        bumpSpQuoteCounter();
+        go('spQuoteView', { id: ref.id });
+      });
+    }
   }
   // Production status (Draft…Completed/Cancelled) and billing status (Not invoiced/Invoiced/
   // Paid) are independent — e.g. an order can be "Printing" and "Invoiced" (paid a deposit
@@ -1436,7 +1458,6 @@
     };
     render();
   }
-
   function defaultBusiness(){
     return {
       legalName: 'Charl Engelbrecht',
@@ -1646,6 +1667,7 @@
     dbNS = null;
     business = defaultBusiness(); clients = []; docs = []; reports = []; counters = {invoice:1, quote:1, spquote:1};
     spSettings = defaultSpSettings(); calc = null; calcAdvancedOpen = false; calcEditingQuoteId = null; printers = []; materials = []; consumables = [];
+    manualQuoteDraft = null; manualQuoteEditingId = null;
     spQuotes = []; quoteFilter = { status: '', clientId: '', printerId: '', minProfit: '', maxProfit: '', from: '', to: '' };
     quotePdfBusy = null;
   }
@@ -1746,7 +1768,13 @@
       }
     }
     if(name === 'newSpQuote'){
-      manualQuoteDraft = blankManualQuoteDraft();
+      if(params && params.editId){
+        manualQuoteDraft = loadManualQuoteDraftFrom(spQuotes.find(function(q){ return q.id === params.editId; }));
+        manualQuoteEditingId = params.editId;
+      } else {
+        manualQuoteDraft = blankManualQuoteDraft();
+        manualQuoteEditingId = null;
+      }
     }
     syncHashForView(name, params);
     window.scrollTo(0,0);
@@ -1794,6 +1822,20 @@
   // 100% margin, which is fine — it's informational, not required).
   function blankManualQuoteDraft(){
     return { clientId:'', items:[{description:'', qty:1, unitPrice:0}], cost:0, validUntil: addDays(todayISO(),14), notes:'This quote is valid for 14 days from the date above.' };
+  }
+  // The edit-in-place counterpart to blankManualQuoteDraft — rebuilds the working copy from an
+  // existing manual quote's frozen snapshot so re-opening it in the form looks exactly like it
+  // did when last saved. Guards against a missing quote (e.g. a stale/removed id) the same way
+  // loadDraftFrom's caller does, by falling back to a blank draft.
+  function loadManualQuoteDraftFrom(q){
+    if(!q) return blankManualQuoteDraft();
+    return {
+      clientId: q.clientId || '',
+      items: (q.items && q.items.length) ? JSON.parse(JSON.stringify(q.items)) : [{description:'', qty:1, unitPrice:0}],
+      cost: q.totalCost || 0,
+      validUntil: q.validUntil || addDays(todayISO(), 14),
+      notes: q.notes || ''
+    };
   }
   function draftTotals(){
     var subtotal = (draft.items||[]).reduce(function(sum, it){ return sum + (Number(it.qty)||0) * (Number(it.unitPrice)||0); }, 0);
@@ -3726,10 +3768,18 @@
     var html = '<div class="doc-toolbar no-print">';
     html += '<div class="actions-row">';
     html += '<button class="btn" data-nav="spquotes">← Back</button>';
-    // Only a single-job quote (built in the Calculator, or an old-style manual quote from
-    // before it had its own line-items table) can round-trip through "Edit in Calculator" —
-    // the Calculator has no way to represent several line items at once.
-    if(!(q.items && q.items.length)) html += '<button class="btn" data-edit-quote="'+q.id+'">Edit in Calculator</button>';
+    if(q.items && q.items.length){
+      // A manual quote (its own line-items table) is edited in the same multi-line form it was
+      // created in — go()/data-edit-id already know how to reload a manualQuoteDraft from an
+      // existing quote (see loadManualQuoteDraftFrom), the same mechanism the document editor
+      // uses for "Edit" on an invoice/quote.
+      html += '<button class="btn" data-nav="newSpQuote" data-edit-id="'+q.id+'">Edit</button>';
+    } else {
+      // Only a single-job quote (built in the Calculator, or an old-style manual quote from
+      // before it had its own line-items table) can round-trip through "Edit in Calculator" —
+      // the Calculator has no way to represent several line items at once.
+      html += '<button class="btn" data-edit-quote="'+q.id+'">Edit in Calculator</button>';
+    }
     html += '<button class="btn" data-duplicate-quote="'+q.id+'">Duplicate</button>';
     html += '<button class="btn btn-primary" data-download-quote-pdf="'+q.id+'"'+(quotePdfBusy===q.id?' disabled':'')+'>'+(quotePdfBusy===q.id?'Preparing PDF…':'Download PDF')+'</button>';
     html += '<button class="btn" onclick="window.print()">Print</button>';
@@ -3885,9 +3935,10 @@
   // tracking, since that's specific to Solid Prints quotes.
   function renderNewSpQuote(){
     var m = manualQuoteDraft;
+    var isEditing = !!manualQuoteEditingId;
     var subtotal = (m.items||[]).reduce(function(sum, it){ return sum + (Number(it.qty)||0) * (Number(it.unitPrice)||0); }, 0);
-    var html = '<div class="view-head"><div><h1>New quote</h1><div class="view-sub">A flat-rate quote with your own line items — no job costing, no Calculator</div></div>' +
-      '<div class="actions-row"><button class="btn" data-nav="spquotes">Cancel</button><button class="btn btn-primary" id="save-manual-quote-btn">Save quote</button></div></div>';
+    var html = '<div class="view-head"><div><h1>'+(isEditing?'Edit quote':'New quote')+'</h1><div class="view-sub">A flat-rate quote with your own line items — no job costing, no Calculator</div></div>' +
+      '<div class="actions-row"><button class="btn" data-nav="spquotes">Cancel</button><button class="btn btn-primary" id="save-manual-quote-btn">'+(isEditing?'Save changes':'Save quote')+'</button></div></div>';
 
     html += '<div class="card card-pad">';
     html += '<div class="field-row">';
