@@ -486,14 +486,18 @@
   // Shared by both sheet templates (the generic Charl Engelbrecht document view and the Solid
   // Prints quote view) — the centred payment-details block near the top of the sheet, right
   // under the header. Returns '' when there's nothing to show yet (no bank details saved).
-  function renderSheetPaymentBlock(){
-    if(!(business.bankName || business.accountNumber)) return '';
-    var line1 = [business.bankName ? esc(business.bankName) : '', business.accountHolder ? 'Account holder: '+esc(business.accountHolder) : '']
+  // `src` is whichever banking record belongs on this document — `business` for Charl Engelbrecht,
+  // `spSettings` for Solid Prints (its own registered company has its own bank account) —
+  // defaulting to `business` for any older call site that doesn't pass one.
+  function renderSheetPaymentBlock(src){
+    src = src || business;
+    if(!(src.bankName || src.accountNumber)) return '';
+    var line1 = [src.bankName ? esc(src.bankName) : '', src.accountHolder ? 'Account holder: '+esc(src.accountHolder) : '']
       .filter(Boolean).join(' — ');
     var line2 = [
-      business.accountNumber ? 'Account number: '+esc(business.accountNumber) : '',
-      business.branchCode ? 'Branch code: '+esc(business.branchCode) : '',
-      business.accountType ? esc(business.accountType) : ''
+      src.accountNumber ? 'Account number: '+esc(src.accountNumber) : '',
+      src.branchCode ? 'Branch code: '+esc(src.branchCode) : '',
+      src.accountType ? esc(src.accountType) : ''
     ].filter(Boolean).join('&nbsp;&nbsp;&middot;&nbsp;&nbsp;');
     var html = '<div class="sheet-pay"><div class="label">Payment details</div>';
     if(line1) html += '<div class="pay-line primary">'+line1+'</div>';
@@ -556,7 +560,17 @@
       defaultPackaging: 0,
       defaultLabourOn: false,
       minimumMarginPct: 40,
-      logoDataUrl: null  // data: URL of the uploaded Solid Prints logo, shown on quotes/invoices
+      logoDataUrl: null,  // data: URL of the uploaded Solid Prints logo, shown on quotes/invoices
+      // Solid Prints trades under its own registered company (Solid Holdings (Pty) Ltd) with its
+      // own bank account — separate from Charl Engelbrecht's business/banking details, so these
+      // live here rather than on the shared `business` record and only ever appear on Solid
+      // Prints quotes/invoices.
+      regNumber: '',
+      bankName: '',
+      accountHolder: '',
+      accountNumber: '',
+      branchCode: '',
+      accountType: ''
     };
   }
   function blankCalc(){
@@ -3767,13 +3781,16 @@
     html += '<div class="sheet-brand">'+esc(SP_BRAND_NAME)+'</div>';
     if(business.address) html += '<div class="sheet-meta-line">'+esc(business.address).replace(/\n/g,'<br>')+'</div>';
     if(business.email) html += '<div class="sheet-meta-line">'+esc(business.email)+(business.phone?' · '+esc(business.phone):'')+'</div>';
-    if(business.regNumber) html += '<div class="sheet-meta-line">Reg / VAT: '+esc(business.regNumber)+'</div>';
+    // Solid Prints' own registration number (it's a separately registered company, Solid
+    // Holdings (Pty) Ltd), not Charl Engelbrecht's — so this reads spSettings, not business.
+    if(spSettings.regNumber) html += '<div class="sheet-meta-line">Reg / VAT: '+esc(spSettings.regNumber)+'</div>';
     html += '</div>';
     html += '<div class="sheet-doctitle"><div class="kind">QUOTE</div><div class="num">'+esc(q.quoteNumber)+'</div>' +
       '<div class="sheet-dates" style="margin-top:8px;">Issued '+fmtDate(q.quoteDate)+'<br>Valid until '+fmtDate(q.validUntil)+'</div></div>';
     html += '</div>';
 
-    html += renderSheetPaymentBlock();
+    // Solid Prints' own bank account (Solid Holdings (Pty) Ltd), not Charl Engelbrecht's.
+    html += renderSheetPaymentBlock(spSettings);
 
     html += '<div class="sheet-parties"><div class="block"><div class="label">Quoted to</div>' +
       '<strong>'+esc(c.name||'—')+'</strong><br>' +
@@ -4191,7 +4208,9 @@
     doc.setFont('helvetica','normal'); doc.setFontSize(9); setColor(PDF_SOFT);
     (model.business.address||'').split('\n').filter(Boolean).forEach(function(line){ lx += 4.2; doc.text(line, leftX, lx); });
     if(model.business.email){ lx += 4.2; doc.text(model.business.email + (model.business.phone?'  ·  '+model.business.phone:''), leftX, lx); }
-    if(model.business.regNumber){ lx += 4.2; doc.text('Reg / VAT: ' + model.business.regNumber, leftX, lx); }
+    // model.regNumber is whichever registration number belongs on this document (Solid Prints'
+    // own, or Charl Engelbrecht's) — set by the caller, same idea as model.brandName above.
+    if(model.regNumber){ lx += 4.2; doc.text('Reg / VAT: ' + model.regNumber, leftX, lx); }
     var leftBottom = lx;
 
     var rx = y;
@@ -4366,11 +4385,14 @@
         dateIssuedLabel: 'Issued', dateIssued: q.quoteDate,
         dateDueLabel: 'Valid until', dateDue: q.validUntil,
         business: business, logo: logo, brandName: SP_BRAND_NAME,
+        // Solid Prints' own registration number and bank account (Solid Holdings (Pty) Ltd),
+        // not Charl Engelbrecht's — every Solid Prints quote is always an SP document.
+        regNumber: spSettings.regNumber,
         partyLabel: 'Quoted to', party: q.clientSnapshot || {},
         items: (q.items && q.items.length) ? q.items : [{ description: q.jobName, qty: q.quantity, unitPrice: q.sellingPricePerUnit }],
         totalsRows: [{ label:'Subtotal', value: q.sellingPriceTotal, bold:false }, { label:'Total', value: q.sellingPriceTotal, bold:true }],
         notes: q.notes,
-        payment: (business.bankName || business.accountNumber) ? business : null,
+        payment: (spSettings.bankName || spSettings.accountNumber) ? spSettings : null,
         footerThanks: SP_BRAND_NAME
       };
       var pdf = buildSheetPdf(model);
@@ -4465,6 +4487,26 @@
     if(spSettings.logoDataUrl) html += '<button type="button" class="btn btn-sm btn-ghost btn-danger" id="sp-logo-remove">Remove logo</button>';
     html += '</div></div></div>';
 
+    // Solid Prints trades under its own registered company — separate from Charl Engelbrecht,
+    // which is why this lives here (saved into spSettings) rather than on the shared Settings
+    // page, and only ever appears on Solid Prints quotes/invoices.
+    html += '<div class="card card-pad" style="margin-bottom:20px;">';
+    html += '<form id="sp-business-form">';
+    html += '<h3 style="font-size:14px; margin-bottom:6px; color:var(--ink-soft);">Business &amp; banking details</h3>';
+    html += '<p class="hint" style="margin-bottom:14px;">Solid Prints\' own registered company and bank account — shown on Solid Prints quotes and invoices only. (Address, email and phone are still shared with Charl Engelbrecht — edit those from the Charl Engelbrecht side.)</p>';
+    html += field('regNumber','Registration number', spSettings.regNumber, 'text');
+    html += fieldRow([
+      field('bankName','Bank', spSettings.bankName, 'text'),
+      field('accountHolder','Account holder', spSettings.accountHolder, 'text')
+    ]);
+    html += fieldRow([
+      field('accountNumber','Account number', spSettings.accountNumber, 'text'),
+      field('branchCode','Branch code', spSettings.branchCode, 'text')
+    ]);
+    html += field('accountType','Account type', spSettings.accountType, 'text');
+    html += '<div style="margin-top:18px;"><button type="submit" class="btn btn-primary">Save business &amp; banking details</button></div>';
+    html += '</form></div>';
+
     html += '<div class="card card-pad">';
     html += '<form id="solidprints-form">';
     html += '<h3 style="font-size:14px; margin-bottom:6px; color:var(--ink-soft);">Costing settings</h3>';
@@ -4497,7 +4539,7 @@
     html += '<div style="margin-top:18px;"><button type="submit" class="btn btn-primary">Save numbering</button></div>';
     html += '</form></div>';
 
-    html += '<p class="hint" style="margin-top:14px;">Business &amp; banking details, and invoice numbering, are shared with Charl Engelbrecht, since you own both — edit them from the Charl Engelbrecht side (use the switch-business button in the top bar) → Settings.</p>';
+    html += '<p class="hint" style="margin-top:14px;">Invoice numbers are shared with Charl Engelbrecht, since both businesses draw from one sequence. Address, email and phone are also shared — edit those from the Charl Engelbrecht side (use the switch-business button in the top bar) → Settings.</p>';
     return html;
   }
   function field(name,label,value,type){
@@ -4669,13 +4711,16 @@
     html += '<div class="sheet-brand">'+esc(isSpDoc ? SP_BRAND_NAME : (business.legalName||'Charl Engelbrecht'))+'</div>';
     if(business.address) html += '<div class="sheet-meta-line">'+esc(business.address).replace(/\n/g,'<br>')+'</div>';
     if(business.email) html += '<div class="sheet-meta-line">'+esc(business.email)+(business.phone?' · '+esc(business.phone):'')+'</div>';
-    if(business.regNumber) html += '<div class="sheet-meta-line">Reg / VAT: '+esc(business.regNumber)+'</div>';
+    // Solid Prints is its own registered company (Solid Holdings (Pty) Ltd) with its own bank
+    // account, so an SP invoice shows spSettings' reg number/banking, not Charl Engelbrecht's.
+    var docRegNumber = isSpDoc ? spSettings.regNumber : business.regNumber;
+    if(docRegNumber) html += '<div class="sheet-meta-line">Reg / VAT: '+esc(docRegNumber)+'</div>';
     html += '</div>';
     html += '<div class="sheet-doctitle"><div class="kind">'+(d.kind==='invoice'?'INVOICE':'QUOTE')+'</div><div class="num">'+esc(d.number)+'</div>' +
       '<div class="sheet-dates" style="margin-top:8px;">Issued '+fmtDate(d.dateIssued)+'<br>'+(d.kind==='invoice'?'Due ':'Valid until ')+fmtDate(d.dateDue)+'</div></div>';
     html += '</div>';
 
-    html += renderSheetPaymentBlock();
+    html += renderSheetPaymentBlock(isSpDoc ? spSettings : business);
 
     html += '<div class="sheet-parties"><div class="block"><div class="label">Billed to</div>' +
       '<strong>'+esc(c.name||'—')+'</strong><br>' +
@@ -4737,19 +4782,24 @@
       var totalsRows = [{ label:'Subtotal', value: t.subtotal, bold:false }];
       if(d.vatEnabled) totalsRows.push({ label:'VAT (15%)', value: t.vat, bold:false });
       totalsRows.push({ label:'Total', value: t.total, bold:true });
-      // Same rule as the on-screen view: a Solid Prints document is branded "Solid Prints",
-      // not "Charl Engelbrecht", even though the two share one address/banking/business record.
+      // Same rule as the on-screen view: a Solid Prints document is branded "Solid Prints", not
+      // "Charl Engelbrecht" — and since Solid Prints is its own registered company (Solid
+      // Holdings (Pty) Ltd) with its own bank account, its reg number and banking details come
+      // from spSettings too, not from the shared `business` record (address/email/phone still
+      // come from `business`, which both sides share).
       var brandName = isSpDoc ? SP_BRAND_NAME : (business.legalName || 'Charl Engelbrecht');
+      var paySource = isSpDoc ? spSettings : business;
       var model = {
         kind: d.kind==='invoice' ? 'INVOICE' : 'QUOTE', number: d.number || 'document',
         dateIssuedLabel: 'Issued', dateIssued: d.dateIssued,
         dateDueLabel: d.kind==='invoice' ? 'Due' : 'Valid until', dateDue: d.dateDue,
         business: business, logo: logo, brandName: brandName,
+        regNumber: isSpDoc ? spSettings.regNumber : business.regNumber,
         partyLabel: 'Billed to', party: d.clientSnapshot || {},
         items: d.items || [],
         totalsRows: totalsRows,
         notes: d.notes,
-        payment: (business.bankName || business.accountNumber) ? business : null,
+        payment: (paySource.bankName || paySource.accountNumber) ? paySource : null,
         footerThanks: brandName
       };
       var pdf = buildSheetPdf(model);
@@ -5581,8 +5631,26 @@
         defaultLabourOn: pfd.get('defaultLabourOn') === 'on',
         minimumMarginPct: Number(pfd.get('minimumMarginPct'))||0
       };
-      saveSpSettings(pdata);
+      // saveSpSettings writes the whole document (no merge option) — fold these costing fields
+      // into the rest of the current Solid Prints settings first (same pattern saveSpLogo uses)
+      // so this never clobbers the logo or the business/banking details saved from the forms
+      // above it.
+      spSettings = Object.assign({}, spSettings, pdata);
+      saveSpSettings(spSettings);
       alertBanner('Solid Prints settings saved.');
+    }
+    if(e.target.id === 'sp-business-form'){
+      e.preventDefault();
+      var bfd = new FormData(e.target);
+      var bdata = {};
+      ['regNumber','bankName','accountHolder','accountNumber','branchCode','accountType'].forEach(function(k){
+        bdata[k] = bfd.get(k) || '';
+      });
+      // Same reasoning as above — fold into the current spSettings before writing so this never
+      // clobbers the logo or costing defaults saved from the other Solid Prints forms.
+      spSettings = Object.assign({}, spSettings, bdata);
+      saveSpSettings(spSettings);
+      alertBanner('Solid Prints business & banking details saved.');
     }
     if(e.target.id === 'numbering-form'){
       e.preventDefault();
