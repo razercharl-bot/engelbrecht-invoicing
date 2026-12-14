@@ -2,82 +2,42 @@
 <meta name="description" content="Create invoices and quotes as Charl Engelbrecht, with a saved client list and running document numbers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+  /* Theme: "Graphite" — dark graphite surfaces with a blue accent (picked from the
+     Sidebar Pro Dark mock-ups, option 2A colours on the 2B layout). The app is dark-only now;
+     the white quote/invoice sheet keeps its own fixed print colours further down. */
   :root{
-    --paper:#F5F6F8;
-    --paper-raised:#FFFFFF;
-    --paper-sunken:#EEF0F3;
-    --ink:#171A1F;
-    --ink-soft:#5B6270;
-    --ink-faint:#8B93A1;
-    --line:#E4E7EC;
-    --line-strong:#CBD1DB;
-    --accent:#1B6E5C;
-    --accent-hover:#155A4A;
-    --accent-soft:#E4F2EC;
-    --accent-ink:#0D3B30;
-    --warn:#B4491F;
-    --warn-soft:#FBEAE1;
-    --good:#1F8850;
-    --good-soft:#E4F5EA;
-    --pending:#95690B;
-    --pending-soft:#FAF0DA;
-    --radius-sm:8px;
+    --paper:#0E1013;
+    --paper-raised:#16181D;
+    --paper-sunken:#1A1D23;
+    --sidebar:#0B0D10;
+    --ink:#E6E9EE;
+    --ink-soft:#AEB5C0;
+    --ink-faint:#8C95A3;
+    --line:#23262D;
+    --line-soft:#1D2026;
+    --line-strong:#2A2E36;
+    --accent:#2563EB;
+    --accent-hover:#1D4ED8;
+    --accent-soft:#1E2A44;
+    --accent-ink:#A8C5FF;
+    --accent-text:#7AA7FF;
+    --warn:#F59E8B;
+    --warn-soft:#2E1C1A;
+    --good:#6EE7A8;
+    --good-soft:#16261E;
+    --pending:#FCD34D;
+    --pending-soft:#2A2414;
+    --radius-sm:10px;
     --radius-md:12px;
-    --radius-lg:18px;
-    --shadow-sm: 0 1px 2px rgba(23,26,31,0.05);
-    --shadow: 0 1px 2px rgba(23,26,31,0.04), 0 8px 24px -10px rgba(23,26,31,0.14);
-    --shadow-lg: 0 4px 10px rgba(23,26,31,0.06), 0 16px 40px -14px rgba(23,26,31,0.22);
-    color-scheme: light dark;
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --paper:#12161A;
-      --paper-raised:#1B2127;
-      --paper-sunken:#0D1013;
-      --ink:#EEF1F4;
-      --ink-soft:#A6AEBB;
-      --ink-faint:#6E7684;
-      --line:#262D35;
-      --line-strong:#38414C;
-      --accent:#4FBB98;
-      --accent-hover:#68C9A9;
-      --accent-soft:#1B3730;
-      --accent-ink:#BEE8D7;
-      --warn:#E4935F;
-      --warn-soft:#3A2A1F;
-      --good:#63C68C;
-      --good-soft:#1B3629;
-      --pending:#E3B65E;
-      --pending-soft:#3A2E17;
-      --shadow-sm: 0 1px 2px rgba(0,0,0,0.35);
-      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 28px -10px rgba(0,0,0,0.55);
-      --shadow-lg: 0 4px 10px rgba(0,0,0,0.35), 0 20px 48px -16px rgba(0,0,0,0.6);
-    }
-  }
-  :root[data-theme="dark"]{
-    --paper:#12161A;
-    --paper-raised:#1B2127;
-    --paper-sunken:#0D1013;
-    --ink:#EEF1F4;
-    --ink-soft:#A6AEBB;
-    --ink-faint:#6E7684;
-    --line:#262D35;
-    --line-strong:#38414C;
-    --accent:#4FBB98;
-    --accent-hover:#68C9A9;
-    --accent-soft:#1B3730;
-    --accent-ink:#BEE8D7;
-    --warn:#E4935F;
-    --warn-soft:#3A2A1F;
-    --good:#63C68C;
-    --good-soft:#1B3629;
-    --pending:#E3B65E;
-    --pending-soft:#3A2E17;
-    --shadow-sm: 0 1px 2px rgba(0,0,0,0.35);
-    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 28px -10px rgba(0,0,0,0.55);
+    --radius-lg:16px;
+    --shadow-sm: none;
+    --shadow: none;
     --shadow-lg: 0 4px 10px rgba(0,0,0,0.35), 0 20px 48px -16px rgba(0,0,0,0.6);
+    --font-sans:'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-mono:'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    color-scheme: dark;
   }
 
   *{box-sizing:border-box;}
@@ -85,27 +45,28 @@
   body{
     background:var(--paper);
     color:var(--ink);
-    font-family:'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
-    font-size:15px;
+    font-family:var(--font-sans);
+    font-size:14.5px;
     line-height:1.55;
     -webkit-font-smoothing:antialiased;
   }
   h1,h2,h3,h4{
-    font-family:'Archivo', ui-sans-serif, system-ui, sans-serif;
+    font-family:var(--font-sans);
     font-weight:700;
     text-wrap:balance;
     margin:0;
     color:var(--ink);
     letter-spacing:-0.015em;
   }
-  .mono{ font-family:'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric:tabular-nums; }
-  a{color:var(--accent);}
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+  a{color:var(--accent-text);}
+  a:hover{color:var(--accent-ink);}
   button{ font-family:inherit; }
   input, select, textarea{
     font-family:inherit;
     font-size:14px;
     color:var(--ink);
-    background:var(--paper-raised);
+    background:#111317;
     border:1px solid var(--line-strong);
     border-radius:var(--radius-sm);
     padding:9px 11px;
@@ -116,23 +77,23 @@
   input:focus, select:focus, textarea:focus, button:focus-visible{
     outline:none;
     border-color:var(--accent);
-    box-shadow:0 0 0 3px var(--accent-soft);
+    box-shadow:0 0 0 3px rgba(37,99,235,0.28);
   }
   label{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:5px; letter-spacing:0.01em; }
   textarea{ resize:vertical; min-height:70px; }
 
   .btn{
     display:inline-flex; align-items:center; gap:6px;
-    font-size:14px; font-weight:600;
-    padding:9px 16px; border-radius:var(--radius-sm);
+    font-size:13.5px; font-weight:600;
+    padding:9px 15px; border-radius:var(--radius-sm);
     border:1px solid var(--line-strong);
-    background:var(--paper-raised); color:var(--ink);
+    background:var(--paper-sunken); color:var(--ink);
     cursor:pointer;
     box-shadow:var(--shadow-sm);
     transition:background .12s ease, border-color .12s ease, transform .06s ease, box-shadow .12s ease;
     white-space:nowrap;
   }
-  .btn:hover{ border-color:var(--ink-faint); transform:translateY(-1px); box-shadow:var(--shadow); }
+  .btn:hover{ border-color:#3A3F48; background:#1F2228; }
   .btn:active{ transform:translateY(0); box-shadow:var(--shadow-sm); }
   .btn-primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
   .btn-primary:hover{ background:var(--accent-hover); border-color:var(--accent-hover); }
@@ -144,53 +105,64 @@
   .btn[disabled]{ opacity:.45; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
 
   .badge{
-    display:inline-flex; align-items:center; gap:5px;
-    font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;
-    padding:4px 10px; border-radius:100px;
-    background:var(--line); color:var(--ink-soft);
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:11.5px; font-weight:600; letter-spacing:0;
+    padding:4px 10px; border-radius:100px; line-height:1.2;
+    background:#1F2228; color:#AEB5C0; white-space:nowrap; font-family:var(--font-sans);
   }
-  .badge-draft{ background:var(--line); color:var(--ink-soft); }
-  .badge-sent{ background:var(--pending-soft); color:var(--pending); }
-  .badge-paid, .badge-accepted{ background:var(--good-soft); color:var(--good); }
-  .badge-overdue, .badge-declined{ background:var(--warn-soft); color:var(--warn); }
-  .badge-invoice{ background:var(--accent-soft); color:var(--accent-ink); }
-  .badge-quote{ background:var(--line); color:var(--ink-soft); }
-  .badge-quoted{ background:var(--pending-soft); color:var(--pending); }
-  .badge-accepted{ background:var(--good-soft); color:var(--good); }
-  .badge-printing{ background:var(--accent-soft); color:var(--accent-ink); }
-  .badge-completed{ background:var(--good-soft); color:var(--good); }
-  .badge-invoiced{ background:var(--accent-soft); color:var(--accent-ink); }
-  .badge-cancelled{ background:var(--warn-soft); color:var(--warn); }
+  .badge::before{ content:''; width:6px; height:6px; border-radius:100px; background:currentColor; opacity:.85; }
+  .badge-draft, .badge-quote{ background:#1F2228; color:#AEB5C0; }
+  .badge-sent, .badge-quoted{ background:var(--pending-soft); color:var(--pending); }
+  .badge-paid, .badge-accepted, .badge-completed{ background:var(--good-soft); color:var(--good); }
+  .badge-overdue, .badge-declined, .badge-cancelled{ background:var(--warn-soft); color:var(--warn); }
+  .badge-invoice, .badge-invoiced, .badge-printing{ background:#1B2640; color:#93B8FF; }
 
-  #topbar{
-    position:sticky; top:0; z-index:20;
-    background:color-mix(in srgb, var(--paper-raised) 92%, transparent);
-    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
-    border-bottom:1px solid var(--line);
+  /* ---- App shell: grouped left sidebar + content column ---- */
+  #shell{ display:flex; min-height:100vh; }
+  #shell.no-sidebar #sidebar{ display:none; }
+  #sidebar{
+    width:248px; flex:0 0 248px; background:var(--sidebar); border-right:1px solid var(--line-soft);
+    padding:18px 12px; display:flex; flex-direction:column; gap:20px;
+    position:sticky; top:0; height:100vh; overflow-y:auto;
   }
-  .topbar-inner{
-    max-width:1120px; margin:0 auto;
-    display:flex; align-items:center; gap:22px;
-    padding:14px 24px;
+  .ws-switch{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer;
+    background:var(--paper-raised); border:1px solid var(--line); border-radius:12px; padding:10px; color:var(--ink);
+    font-family:inherit;
   }
-  .brand{ display:flex; align-items:baseline; gap:8px; flex:0 0 auto; }
-  .brand-mark{ font-family:'Archivo'; font-weight:700; font-size:17px; letter-spacing:-0.02em; color:inherit; text-decoration:none; cursor:pointer; }
-  .brand-sub{ font-size:11.5px; color:var(--ink-faint); font-family:'IBM Plex Mono'; }
-  nav.tabs{ display:flex; gap:2px; flex-wrap:wrap; }
+  .ws-switch:hover{ border-color:var(--line-strong); background:#1A1D23; }
+  .ws-logo{ width:34px; height:34px; border-radius:9px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#000; }
+  .ws-logo img{ width:100%; height:100%; object-fit:contain; }
+  .ws-logo.letter{ background:var(--accent); color:#fff; font-weight:700; font-size:14px; }
+  .ws-name{ display:block; font-size:13.5px; font-weight:700; }
+  .ws-sub{ display:block; font-size:11.5px; color:var(--ink-faint); }
+  nav.tabs{ display:flex; flex-direction:column; gap:18px; flex:1; }
+  .nav-group-label{ font-size:11px; font-weight:700; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.08em; padding:0 12px; margin:0 0 6px; }
   .tab{
-    display:inline-flex; align-items:center;
-    font-size:13.5px; font-weight:600; color:var(--ink-soft);
-    padding:8px 13px; border-radius:100px; cursor:pointer; border:1px solid transparent;
-    background:transparent; text-decoration:none;
+    display:flex; align-items:center; gap:11px;
+    font-size:13.5px; font-weight:500; color:var(--ink-soft);
+    padding:8px 12px; border-radius:9px; cursor:pointer; text-decoration:none;
     transition:background .12s ease, color .12s ease;
   }
-  .tab:hover{ background:var(--paper-sunken); color:var(--ink); }
-  .tab.active{ background:var(--accent); color:#fff; }
-  .topbar-spacer{ flex:1; }
-
-  main{ max-width:1120px; margin:0 auto; padding:32px 24px 88px; }
+  .tab svg{ flex:0 0 auto; }
+  .tab:hover{ background:var(--paper-raised); color:var(--ink); }
+  .tab.active{ background:var(--accent-soft); color:var(--accent-text); }
+  .nav-bottom{ margin-top:auto; }
+  .sidebar-foot{ border-top:1px solid var(--line-soft); padding:12px 12px 0; font-size:11.5px; color:var(--ink-faint); word-break:break-all; }
+  #content{ flex:1 1 auto; min-width:0; }
+  main{ max-width:1320px; margin:0 auto; padding:28px 32px 88px; }
+  @media (max-width:860px){
+    #shell{ flex-direction:column; }
+    #sidebar{ width:auto; flex:0 0 auto; height:auto; position:static; border-right:none; border-bottom:1px solid var(--line-soft); gap:12px; padding:12px; }
+    nav.tabs{ flex-direction:row; gap:4px; overflow-x:auto; }
+    .nav-group{ display:flex; gap:2px; }
+    .nav-group-label, .sidebar-foot{ display:none; }
+    .tab{ white-space:nowrap; padding:8px 10px; }
+    .nav-bottom{ margin-top:0; }
+    main{ padding:20px 16px 72px; }
+  }
   .view-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
-  .view-head h1{ font-size:26px; }
+  .view-head h1{ font-size:24px; color:#fff; }
   .view-sub{ color:var(--ink-soft); font-size:13.5px; margin-top:5px; }
   .actions-row{ display:flex; gap:8px; flex-wrap:wrap; }
 
@@ -198,7 +170,6 @@
     background:var(--paper-raised);
     border:1px solid var(--line);
     border-radius:var(--radius-lg);
-    box-shadow:var(--shadow);
   }
   .card-pad{ padding:24px; }
   .grid{ display:grid; gap:16px; }
@@ -211,17 +182,17 @@
 
   .stat{ padding:18px 20px; }
   .stat-label{ font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-faint); }
-  .stat-value{ font-family:'IBM Plex Mono'; font-size:25px; font-weight:600; margin-top:7px; font-variant-numeric:tabular-nums; letter-spacing:-0.01em; }
-  .stat-value.accent{ color:var(--accent); }
+  .stat-value{ font-family:var(--font-mono); font-size:24px; color:#fff; font-weight:600; margin-top:7px; font-variant-numeric:tabular-nums; letter-spacing:-0.01em; }
+  .stat-value.accent{ color:var(--accent-text); }
   .stat-value.warn{ color:var(--warn); }
 
   table{ width:100%; border-collapse:collapse; font-size:14px; }
-  th{ text-align:left; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-faint); padding:0 14px 11px; border-bottom:1px solid var(--line); }
-  td{ padding:13px 14px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th{ text-align:left; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-faint); padding:12px 14px; border-bottom:1px solid var(--line); }
+  td{ padding:13px 14px; border-bottom:1px solid var(--line-soft); vertical-align:middle; }
   tbody tr:last-child td{ border-bottom:none; }
   tbody tr:hover{ background:var(--paper-sunken); }
   .table-wrap{ overflow-x:auto; border-radius:var(--radius-md); }
-  .num-cell{ font-family:'IBM Plex Mono'; font-variant-numeric:tabular-nums; text-align:right; }
+  .num-cell{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; text-align:right; }
   .row-link{ cursor:pointer; }
 
   .empty{ text-align:center; padding:60px 24px; color:var(--ink-soft); }
@@ -255,15 +226,13 @@
   .totals{ margin-left:auto; width:280px; display:flex; flex-direction:column; gap:9px; }
   .totals-row{ display:flex; justify-content:space-between; font-size:14px; }
   .totals-row.total{ font-weight:700; font-size:17px; border-top:1px solid var(--line); padding-top:11px; margin-top:3px; }
-  .totals-row.total .mono{ color:var(--accent); }
+  .totals-row.total .mono{ color:var(--accent-text); }
 
   .modal-backdrop{ position:fixed; inset:0; background:rgba(15,18,22,0.5); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px; }
   .modal{ background:var(--paper-raised); border-radius:var(--radius-lg); box-shadow:var(--shadow-lg); max-width:460px; width:100%; padding:24px; max-height:88vh; overflow:auto; }
   .modal h2{ font-size:17px; margin-bottom:16px; }
 
-  .sheet-wrap{ background:#3d4640; padding:32px 16px; border-radius:12px; }
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .sheet-wrap{ background:#0c1310; } }
-  :root[data-theme="dark"] .sheet-wrap{ background:#0c1310; }
+  .sheet-wrap{ background:var(--sidebar); padding:32px 16px; border-radius:12px; }
   .sheet{
     background:#ffffff; color:#181c1a;
     max-width:760px; margin:0 auto;
@@ -272,11 +241,11 @@
   }
   .sheet-head{ display:flex; justify-content:space-between; gap:20px; align-items:flex-start; padding-bottom:22px; border-bottom:2px solid #181c1a; }
   .sheet-logo{ display:block; max-height:52px; max-width:220px; width:auto; height:auto; margin-bottom:10px; }
-  .sheet-brand{ font-family:'Archivo'; font-weight:700; font-size:19px; }
+  .sheet-brand{ font-family:var(--font-sans); font-weight:700; font-size:19px; }
   .sheet-meta-line{ font-size:12.5px; color:#4b544e; margin-top:2px; }
   .sheet-doctitle{ text-align:right; }
-  .sheet-doctitle .kind{ font-family:'Archivo'; font-weight:700; font-size:20px; letter-spacing:0.02em; }
-  .sheet-doctitle .num{ font-family:'IBM Plex Mono'; font-size:14px; color:#4b544e; margin-top:2px; }
+  .sheet-doctitle .kind{ font-family:var(--font-sans); font-weight:700; font-size:20px; letter-spacing:0.02em; }
+  .sheet-doctitle .num{ font-family:var(--font-mono); font-size:14px; color:#4b544e; margin-top:2px; }
   .sheet-parties{ display:flex; justify-content:space-between; gap:24px; margin:26px 0; }
   .sheet-parties .label{ font-size:10.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#8a9189; margin-bottom:5px; }
   .sheet-parties .block{ font-size:13.5px; line-height:1.55; }
@@ -306,7 +275,39 @@
   }
   .sheet tbody tr:hover{ background:transparent; }
 
-  .doc-toolbar{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+  /* ---- Quotes: quick-filter chips, list + preview split ---- */
+  .fchip-row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .fchip{ background:transparent; color:var(--ink-soft); border:1px solid var(--line-strong); border-radius:100px; padding:6px 12px; font:600 12.5px/1.2 var(--font-sans); cursor:pointer; }
+  .fchip:hover{ color:var(--ink); border-color:#3A3F48; }
+  .fchip.on{ background:var(--accent-soft); color:var(--accent-ink); border-color:#33508A; }
+  .fchip[disabled]{ cursor:default; }
+  .fchip-sep{ width:1px; align-self:stretch; background:var(--line-strong); margin:0 4px; }
+  details.more-filters{ padding:12px 16px; margin-bottom:16px; }
+  details.more-filters > summary{ cursor:pointer; font-size:13px; font-weight:600; color:var(--ink-soft); }
+  .qp-split{ display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; }
+  .qp-list{ flex:1 1 380px; min-width:0; overflow:hidden; }
+  .qp-list td{ vertical-align:top; padding:12px 14px; }
+  .qp-row.selected td{ background:rgba(37,99,235,0.14); }
+  .qp-row.selected td:first-child{ box-shadow:inset 3px 0 0 var(--accent-text); }
+  .qp-row:focus-visible{ outline:2px solid var(--accent-text); outline-offset:-2px; }
+  .qp-num{ color:#fff; font-weight:600; font-family:var(--font-mono); font-size:13px; }
+  .qp-sub{ color:var(--ink-faint); font-size:12px; margin-top:3px; }
+  .qp-status{ margin-top:5px; display:flex; gap:4px; justify-content:flex-end; flex-wrap:wrap; }
+  .qp-panel{ flex:1.4 1 540px; min-width:0; padding:20px; position:sticky; top:20px; }
+  .qp-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .qp-title{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px; }
+  .qp-title h2{ font-size:18px; color:#fff; }
+  .qp-meta{ font-size:12.5px; color:var(--ink-soft); }
+  .qp-step-label{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint); margin:4px 0 6px; }
+  .qp-stepper{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .qp-stepper .fchip{ flex:1 1 auto; }
+  .qp-panel .sheet-wrap{ padding:18px 14px; margin-top:6px; }
+  .qp-panel .sheet{ padding:32px 30px; }
+  @media (max-width:1100px){ .qp-panel{ position:static; } }
+
+  .doc-toolbar{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin-bottom:18px; }
+  .doc-toolbar .hint{ margin:8px 0 0 !important; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+  .doc-toolbar .hint span{ text-transform:none; letter-spacing:0; font-weight:400; }
   .status-actions{ display:flex; gap:8px; flex-wrap:wrap; }
 
   .banner{ display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border-radius:8px; background:var(--accent-soft); color:var(--accent-ink); font-size:13.5px; margin-bottom:18px; }
@@ -327,7 +328,7 @@
     padding:16px 18px; margin-bottom:14px; box-shadow:var(--shadow-sm);
   }
   .part-card-top{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
-  .part-card-top .calc-part-name{ font-family:'Archivo'; font-weight:700; font-size:15.5px; flex:1; }
+  .part-card-top .calc-part-name{ font-family:var(--font-sans); font-weight:700; font-size:15.5px; flex:1; }
   .part-card-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(130px,1fr)); gap:12px 14px; align-items:start; }
   .part-card-grid .field{ margin-bottom:0; }
   .part-card-grid .field label{ font-size:11px; white-space:nowrap; }
@@ -337,7 +338,7 @@
     display:flex; flex-wrap:wrap; gap:16px; margin-top:14px; padding-top:12px;
     border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-soft);
   }
-  .part-card-foot b{ font-family:'IBM Plex Mono'; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; margin-left:4px; }
+  .part-card-foot b{ font-family:var(--font-mono); font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; margin-left:4px; }
   .part-card-foot .part-card-remove{ margin-left:auto; }
 
   .leg-panel{ margin-top:14px; padding:14px 16px; background:var(--paper-sunken); border-radius:var(--radius-sm); border:1px dashed var(--line-strong); }
@@ -354,7 +355,7 @@
     display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:10px; padding-top:10px;
     border-top:1px solid var(--line); font-size:12px; color:var(--ink-soft);
   }
-  .leg-row-foot b{ font-family:'IBM Plex Mono'; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; margin-left:4px; }
+  .leg-row-foot b{ font-family:var(--font-mono); font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; margin-left:4px; }
   .leg-row-foot .btn{ margin-left:auto; }
   .leg-actions{ margin-top:4px; display:flex; gap:8px; flex-wrap:wrap; }
   .fil-total-hint{ font-size:11px; color:var(--ink-faint); margin-top:3px; white-space:nowrap; }
@@ -377,18 +378,16 @@
      so they stay crisp at any zoom and the file stays small. html2pdf (above) still handles the
      monthly client report PDF, which is unchanged. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js"></script>
-<div id="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <a class="brand-mark" data-nav="dashboard" href="#dashboard">Charl</a>
-      <span class="brand-sub" id="sync-indicator"></span>
-    </div>
-    <nav class="tabs" id="tabs"></nav>
-    <div class="topbar-spacer"></div>
+<div id="shell" class="no-sidebar">
+  <aside id="sidebar" aria-label="Main navigation">
     <div id="workspace-switch-slot"></div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="sidebar-foot" id="sync-indicator"></div>
+  </aside>
+  <div id="content">
+    <main id="view"></main>
   </div>
 </div>
-<main id="view"></main>
 <div id="modal-root"></div>
 
 <script>
@@ -546,6 +545,8 @@
   var calcEditingQuoteId = null; // set while the calculator is editing an existing Draft quote, so Save updates it in place
   var spQuotes = [];         // saved Solid Prints quotes — each doc is a full, frozen cost snapshot (see freezeQuoteFromCalc)
   var quoteFilter = { status: '', billingStatus: '', clientId: '', printerId: '', minProfit: '', maxProfit: '', from: '', to: '' };
+  var quotePreviewId = null;        // quote shown in the preview panel beside the Quotes list
+  var quoteMoreFiltersOpen = false; // whether the Quotes "More filters" panel is expanded
   var worksheetShowAll = false; // Work Sheet defaults to just in-production orders (Accepted/Printing); toggle to also see Completed ones
   var manualQuoteDraft = null; // working copy for the "+ New quote (without Calculator)" form
   var manualQuoteEditingId = null; // set while that form is editing an existing manual quote in place, so Save updates it instead of creating a new one (mirrors calcEditingQuoteId)
@@ -1668,7 +1669,8 @@
     business = defaultBusiness(); clients = []; docs = []; reports = []; counters = {invoice:1, quote:1, spquote:1};
     spSettings = defaultSpSettings(); calc = null; calcAdvancedOpen = false; calcEditingQuoteId = null; printers = []; materials = []; consumables = [];
     manualQuoteDraft = null; manualQuoteEditingId = null;
-    spQuotes = []; quoteFilter = { status: '', clientId: '', printerId: '', minProfit: '', maxProfit: '', from: '', to: '' };
+    spQuotes = []; quoteFilter = { status: '', billingStatus: '', clientId: '', printerId: '', minProfit: '', maxProfit: '', from: '', to: '' };
+    quotePreviewId = null; quoteMoreFiltersOpen = false;
     quotePdfBusy = null;
   }
 
@@ -2052,23 +2054,41 @@
   // 'settings' exist as a view name in both sets; renderDashboard()/renderSettings()
   // branch internally on `workspace` to show the right content.
   var TABS_SP = [
-    {name:'dashboard', label:'Dashboard'},
-    {name:'calculator', label:'Calculator'},
-    {name:'spquotes', label:'Quotes'},
-    {name:'spinvoices', label:'Invoices'},
-    {name:'worksheet', label:'Work Sheet'},
-    {name:'printers', label:'Printers'},
-    {name:'materials', label:'Materials'},
-    {name:'consumables', label:'Consumables'},
-    {name:'settings', label:'Settings'}
+    {name:'dashboard', label:'Dashboard', group:'Overview', icon:'dashboard'},
+    {name:'spquotes', label:'Quotes', group:'Sales', icon:'quote'},
+    {name:'spinvoices', label:'Invoices', group:'Sales', icon:'invoice'},
+    {name:'clients', label:'Clients', group:'Sales', icon:'clients'},
+    {name:'calculator', label:'Calculator', group:'Production', icon:'calculator'},
+    {name:'worksheet', label:'Work Sheet', group:'Production', icon:'worksheet'},
+    {name:'printers', label:'Printers', group:'Production', icon:'printer'},
+    {name:'materials', label:'Materials', group:'Production', icon:'material'},
+    {name:'consumables', label:'Consumables', group:'Production', icon:'consumable'},
+    {name:'settings', label:'Settings', group:'bottom', icon:'settings'}
   ];
   var TABS_CE = [
-    {name:'dashboard', label:'Dashboard'},
-    {name:'documents', label:'Documents'},
-    {name:'clients', label:'Clients'},
-    {name:'reports', label:'Reports'},
-    {name:'settings', label:'Settings'}
+    {name:'dashboard', label:'Dashboard', group:'Overview', icon:'dashboard'},
+    {name:'documents', label:'Documents', group:'Sales', icon:'invoice'},
+    {name:'clients', label:'Clients', group:'Sales', icon:'clients'},
+    {name:'reports', label:'Reports', group:'Insights', icon:'report'},
+    {name:'settings', label:'Settings', group:'bottom', icon:'settings'}
   ];
+  // Stroke icons for the sidebar (inline SVG so they pick up the link colour via currentColor).
+  var NAV_ICONS = {
+    dashboard:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="12" width="8" height="9" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/>',
+    quote:'<path d="M7 3h7l4 4v14H7V3Z" stroke-linejoin="round"/><path d="M9.5 12h5M9.5 16h5" stroke-linecap="round"/>',
+    invoice:'<path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2Z" stroke-linejoin="round"/><path d="M9 8h6M9 12h6" stroke-linecap="round"/>',
+    clients:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.4 3.2-5 6-5s5.2 1.6 6 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c1.6.6 2.6 2.2 3 5" stroke-linecap="round"/>',
+    calculator:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2" stroke-linecap="round"/>',
+    worksheet:'<path d="M9 6h11M9 12h11M9 18h11" stroke-linecap="round"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11" stroke-linecap="round" stroke-linejoin="round"/>',
+    printer:'<path d="M6 9V3h12v6M6 18h12v3H6v-3Z" stroke-linejoin="round"/><rect x="4" y="9" width="16" height="7" rx="1.5"/>',
+    material:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    consumable:'<path d="M8 3h8M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" stroke-linejoin="round"/>',
+    report:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke-linecap="round"/>',
+    settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke-linecap="round"/>'
+  };
+  function navIcon(name){
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' + (NAV_ICONS[name]||'') + '</svg>';
+  }
 
   /* ---------------- top-nav deep links (#hash) ----------------
      Only the plain top-nav tabs (Dashboard, Calculator, Quotes, ...) get a real address —
@@ -2161,33 +2181,59 @@
   function renderTabs(){
     var t = document.getElementById('tabs');
     var showTabs = connectState === 'signed-in' && workspace;
+    var shell = document.getElementById('shell');
+    if(shell) shell.classList.toggle('no-sidebar', !showTabs);
     var TABS = workspace === 'sp' ? TABS_SP : TABS_CE;
-    t.innerHTML = !showTabs ? '' : TABS.map(function(tb){
-      var viewDocTab = workspace==='sp' ? 'spinvoices' : 'documents';
-      var active = (view.name === tb.name) || (view.name==='newDoc' && tb.name==='documents') || (view.name==='viewDoc' && tb.name===viewDocTab) || (view.name==='reportBuilder' && tb.name==='reports') || (view.name==='spQuoteView' && tb.name==='spquotes');
-      return '<a class="tab' + (active?' active':'') + '" data-nav="' + tb.name + '" href="#' + tb.name + '">' + tb.label + '</a>';
-    }).join('');
+    var viewDocTab = workspace==='sp' ? 'spinvoices' : 'documents';
+    var tabLink = function(tb){
+      var active = (view.name === tb.name) || (view.name==='newDoc' && tb.name===viewDocTab) || (view.name==='viewDoc' && tb.name===viewDocTab) ||
+        (view.name==='reportBuilder' && tb.name==='reports') || ((view.name==='spQuoteView' || view.name==='newSpQuote') && tb.name==='spquotes');
+      return '<a class="tab' + (active?' active':'') + '" data-nav="' + tb.name + '" href="#' + tb.name + '"' + (active?' aria-current="page"':'') + '>' + navIcon(tb.icon) + '<span>' + tb.label + '</span></a>';
+    };
+    var html = '';
+    if(showTabs){
+      var groups = [];
+      TABS.forEach(function(tb){
+        if(tb.group === 'bottom') return;
+        var g = groups.find(function(x){ return x.name === tb.group; });
+        if(!g){ g = { name: tb.group, tabs: [] }; groups.push(g); }
+        g.tabs.push(tb);
+      });
+      html = groups.map(function(g){
+        return '<div class="nav-group"><p class="nav-group-label">' + esc(g.name) + '</p>' + g.tabs.map(tabLink).join('') + '</div>';
+      }).join('');
+      html += '<div class="nav-group nav-bottom">' + TABS.filter(function(tb){ return tb.group === 'bottom'; }).map(tabLink).join('') + '</div>';
+    }
+    t.innerHTML = html;
 
     var ind = document.getElementById('sync-indicator');
     if(ind){
-      ind.textContent = connectState === 'signed-in' ? ('synced · ' + (currentUser ? currentUser.email : ''))
+      ind.textContent = connectState === 'signed-in' ? ('Synced · ' + (currentUser ? currentUser.email : ''))
         : '';
     }
 
     var switchSlot = document.getElementById('workspace-switch-slot');
     if(switchSlot){
-      switchSlot.innerHTML = showTabs
-        ? '<button type="button" class="btn btn-sm btn-ghost" id="workspace-switch-btn">' +
-          (workspace==='sp' ? '🖨️ Solid Prints' : '💼 Charl Engelbrecht') + ' · switch</button>'
-        : '';
-      var swBtn = document.getElementById('workspace-switch-btn');
-      if(swBtn) swBtn.addEventListener('click', switchWorkspace);
+      if(showTabs){
+        var isSp = workspace === 'sp';
+        var logo = isSp && spSettings.logoDataUrl
+          ? '<span class="ws-logo"><img src="' + esc(spSettings.logoDataUrl) + '" alt=""></span>'
+          : '<span class="ws-logo letter">' + (isSp ? 'SP' : 'CE') + '</span>';
+        switchSlot.innerHTML = '<button type="button" class="ws-switch" id="workspace-switch-btn" title="Switch business">' + logo +
+          '<span style="flex:1; min-width:0;"><span class="ws-name">' + (isSp ? esc(SP_BRAND_NAME) : 'Charl Engelbrecht') + '</span>' +
+          '<span class="ws-sub">Switch to ' + (isSp ? 'Charl Engelbrecht' : esc(SP_BRAND_NAME)) + '</span></span>' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 9 4-4 4 4M8 15l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-faint)"/></svg></button>';
+        var swBtn = document.getElementById('workspace-switch-btn');
+        if(swBtn) swBtn.addEventListener('click', function(){ chooseWorkspace(workspace === 'sp' ? 'ce' : 'sp'); });
+      } else {
+        switchSlot.innerHTML = '';
+      }
     }
   }
   function renderWorkspaceChooser(){
     var html = '<div style="max-width:640px; margin:60px auto 0;">';
     html += '<div style="text-align:center; margin-bottom:28px;"><h1 style="margin-bottom:6px;">Which side are you working on?</h1>' +
-      '<div class="view-sub">Pick a business to continue — you can switch anytime from the top bar.</div></div>';
+      '<div class="view-sub">Pick a business to continue — you can switch anytime from the top of the sidebar.</div></div>';
     html += '<div class="grid grid-2">';
     html += '<button type="button" class="card card-pad workspace-card" data-choose-workspace="sp">' +
       '<div style="font-size:28px; margin-bottom:8px;">🖨️</div>' +
@@ -2442,9 +2488,13 @@
         {label:'Add client', modal:'client', primary:true}
       ]);
     } else {
-      html += '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Documents</th><th></th></tr></thead><tbody>';
+      html += '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>' + (workspace==='sp' ? 'Quotes' : 'Documents') + '</th><th></th></tr></thead><tbody>';
       clients.forEach(function(c){
-        var count = docs.filter(function(d){ return d.clientId===c.id; }).length;
+        // Clients are shared by both businesses; the count shows what's relevant to the side
+        // you're on — Solid Prints quotes, or Charl Engelbrecht's invoices/quotes.
+        var count = workspace==='sp'
+          ? spQuotes.filter(function(q){ return q.clientId===c.id; }).length
+          : docs.filter(function(d){ return d.clientId===c.id; }).length;
         html += '<tr>' +
           '<td>' + esc(c.name) + '</td>' +
           '<td>' + esc(c.company||'—') + '</td>' +
@@ -3685,63 +3735,110 @@
       return true;
     });
   }
+  // Quotes screen: a compact list on the left and a live preview of the selected quote on the
+  // right (the "2B" layout). Clicking a row previews it in place; "Open" still goes to the full
+  // quote view with production dates and the internal cost breakdown.
+  function quoteAdvancedFilterActive(){
+    return !!(quoteFilter.clientId || quoteFilter.printerId || quoteFilter.from || quoteFilter.to ||
+      (quoteFilter.minProfit !== '' && quoteFilter.minProfit != null) || (quoteFilter.maxProfit !== '' && quoteFilter.maxProfit != null));
+  }
   function renderSpQuotes(){
     var list = filteredSpQuotes();
     var html = '<div class="view-head"><div><h1>Quotes</h1><div class="view-sub">3D print quotes with permanently frozen cost snapshots</div></div>' +
-      '<div class="actions-row"><button class="btn btn-primary" data-nav="calculator">+ New quote (via Calculator)</button>' +
-      '<button class="btn" data-nav="newSpQuote">+ New quote (without Calculator)</button></div></div>';
+      '<div class="actions-row"><button class="btn" data-nav="newSpQuote">New quote (no Calculator)</button>' +
+      '<button class="btn btn-primary" data-nav="calculator">+ New quote</button></div></div>';
 
-    html += '<div class="card card-pad" style="margin-bottom:16px;">';
-    html += '<form id="spquote-filter-form">';
+    // quick filters
+    var chip = function(attr, value, label, on){
+      return '<button type="button" class="fchip'+(on?' on':'')+'" '+attr+'="'+esc(value)+'" aria-pressed="'+(on?'true':'false')+'">'+esc(label)+'</button>';
+    };
+    html += '<div class="fchip-row">';
+    html += chip('data-qf-status', '', 'All', !quoteFilter.status && !quoteFilter.billingStatus);
+    QUOTE_PROD_STATUSES.forEach(function(st){ html += chip('data-qf-status', st, st, quoteFilter.status === st); });
+    html += '<span class="fchip-sep" aria-hidden="true"></span>';
+    QUOTE_BILLING_STATUSES.forEach(function(st){ html += chip('data-qf-billing', st, st, quoteFilter.billingStatus === st); });
+    html += '</div>';
+
+    var moreOpen = quoteMoreFiltersOpen || quoteAdvancedFilterActive();
+    html += '<details class="card more-filters" id="qf-more"'+(moreOpen?' open':'')+'><summary>More filters'+(quoteAdvancedFilterActive()?' <span class="badge badge-invoiced">On</span>':'')+'</summary>';
+    html += '<form id="spquote-filter-form" style="margin-top:14px;">';
     html += '<div class="field-row">';
-    html += '<div class="field"><label>Status</label><select id="qf-status"><option value="">All statuses</option>' +
-      QUOTE_PROD_STATUSES.map(function(s){ return '<option value="'+s+'"'+(quoteFilter.status===s?' selected':'')+'>'+s+'</option>'; }).join('') + '</select></div>';
-    html += '<div class="field"><label>Billing</label><select id="qf-billing"><option value="">All billing statuses</option>' +
-      QUOTE_BILLING_STATUSES.map(function(s){ return '<option value="'+s+'"'+(quoteFilter.billingStatus===s?' selected':'')+'>'+s+'</option>'; }).join('') + '</select></div>';
-    html += '<div class="field"><label>Customer</label><select id="qf-client"><option value="">All customers</option>' +
+    html += '<div class="field"><label for="qf-client">Customer</label><select id="qf-client"><option value="">All customers</option>' +
       clients.map(function(c){ return '<option value="'+c.id+'"'+(quoteFilter.clientId===c.id?' selected':'')+'>'+esc(c.name)+'</option>'; }).join('') + '</select></div>';
-    html += '<div class="field"><label>Printer</label><select id="qf-printer"><option value="">All printers</option>' +
+    html += '<div class="field"><label for="qf-printer">Printer</label><select id="qf-printer"><option value="">All printers</option>' +
       printers.map(function(p){ return '<option value="'+p.id+'"'+(quoteFilter.printerId===p.id?' selected':'')+'>'+esc(p.name)+'</option>'; }).join('') + '</select></div>';
+    html += '<div class="field"><label for="qf-from">From date</label><input type="date" id="qf-from" value="'+esc(quoteFilter.from)+'"></div>';
+    html += '<div class="field"><label for="qf-to">To date</label><input type="date" id="qf-to" value="'+esc(quoteFilter.to)+'"></div>';
     html += '</div>';
     html += '<div class="field-row">';
-    html += '<div class="field"><label>From date</label><input type="date" id="qf-from" value="'+esc(quoteFilter.from)+'"></div>';
-    html += '<div class="field"><label>To date</label><input type="date" id="qf-to" value="'+esc(quoteFilter.to)+'"></div>';
-    html += '<div class="field"><label>Min profit (R)</label><input type="number" step="0.01" id="qf-min-profit" value="'+esc(quoteFilter.minProfit)+'"></div>';
-    html += '<div class="field"><label>Max profit (R)</label><input type="number" step="0.01" id="qf-max-profit" value="'+esc(quoteFilter.maxProfit)+'"></div>';
+    html += '<div class="field"><label for="qf-min-profit">Min profit (R)</label><input type="number" step="0.01" id="qf-min-profit" value="'+esc(quoteFilter.minProfit)+'"></div>';
+    html += '<div class="field"><label for="qf-max-profit">Max profit (R)</label><input type="number" step="0.01" id="qf-max-profit" value="'+esc(quoteFilter.maxProfit)+'"></div>';
+    html += '<div class="field" style="display:flex; align-items:flex-end;"><button type="button" class="btn btn-sm" id="qf-clear-btn">Clear all filters</button></div>';
     html += '</div>';
-    html += '<div class="actions-row"><button type="button" class="btn btn-sm" id="qf-clear-btn">Clear filters</button></div>';
-    html += '</form>';
-    html += '</div>';
+    html += '</form></details>';
 
-    html += '<div class="card">';
     if(!spQuotes.length){
-      html += emptyState('🧾','No quotes yet','Build a job in the Calculator, then save it as a quote — its costs are frozen for good the moment you save. Or skip the Calculator and just type up a quick quote.', [
+      html += '<div class="card">' + emptyState('🧾','No quotes yet','Build a job in the Calculator, then save it as a quote — its costs are frozen for good the moment you save. Or skip the Calculator and just type up a quick quote.', [
         {label:'Open Calculator', nav:'calculator', primary:true},
         {label:'New quote without Calculator', nav:'newSpQuote'}
-      ]);
-    } else if(!list.length){
-      html += emptyState('🧾','No quotes match these filters','Try clearing a filter above.', [
-        {label:'Open Calculator', nav:'calculator', primary:true}
-      ]);
-    } else {
-      html += '<div class="table-wrap"><table><thead><tr><th>Quote #</th><th>Date</th><th>Customer</th><th>Job</th><th>Printer</th>' +
-        '<th class="num-cell">Qty</th><th class="num-cell">Cost</th><th class="num-cell">Selling price</th><th class="num-cell">Profit</th><th>Status</th></tr></thead><tbody>';
-      list.forEach(function(q){
-        html += '<tr class="row-link" data-nav="spQuoteView" data-id="'+q.id+'">' +
-          '<td class="mono">'+esc(q.quoteNumber)+'</td>' +
-          '<td>'+fmtDate(q.quoteDate)+'</td>' +
-          '<td>'+esc(spQuoteClientLabel(q))+'</td>' +
-          '<td>'+esc(q.jobName)+'</td>' +
-          '<td>'+esc(spQuotePrinterLabel(q))+'</td>' +
-          '<td class="num-cell">'+q.quantity+'</td>' +
-          '<td class="num-cell">'+fmtMoney(q.totalCost)+'</td>' +
-          '<td class="num-cell">'+fmtMoney(q.sellingPriceTotal)+'</td>' +
-          '<td class="num-cell">'+fmtMoney(q.profit)+'</td>' +
-          '<td>'+spQuoteStatusCell(q)+'</td>' +
-          '</tr>';
-      });
-      html += '</tbody></table></div>';
+      ]) + '</div>';
+      return html;
     }
+    if(!list.length){
+      html += '<div class="card">' + emptyState('🧾','No quotes match these filters','Try clearing a filter above.', [
+        {label:'Open Calculator', nav:'calculator', primary:true}
+      ]) + '</div>';
+      return html;
+    }
+
+    var selected = list.find(function(q){ return q.id === quotePreviewId; }) || list[0];
+
+    html += '<div class="qp-split">';
+    // list
+    html += '<div class="card qp-list"><div class="table-wrap"><table><thead><tr>' +
+      '<th style="width:24%;">Quote</th><th style="width:50%;">Customer</th><th class="num-cell" style="width:26%;">Amount</th></tr></thead><tbody>';
+    list.forEach(function(q){
+      var isSel = q.id === selected.id;
+      html += '<tr class="row-link qp-row'+(isSel?' selected':'')+'" data-preview-quote="'+q.id+'" tabindex="0"'+(isSel?' aria-selected="true"':'')+'>' +
+        '<td><div class="qp-num">'+esc(q.quoteNumber)+'</div><div class="qp-sub">'+fmtDate(q.quoteDate)+'</div></td>' +
+        '<td><div>'+esc(spQuoteClientLabel(q))+'</div><div class="qp-sub">'+esc(q.jobName)+'</div></td>' +
+        '<td class="num-cell"><div>'+fmtMoney(q.sellingPriceTotal)+'</div><div class="qp-status">'+spQuoteStatusCell(q)+'</div></td>' +
+        '</tr>';
+    });
+    html += '</tbody></table></div></div>';
+
+    // preview
+    html += renderSpQuotePreview(selected);
+    html += '</div>';
+    return html;
+  }
+  function renderSpQuotePreview(q){
+    var curProd = quoteProdStatus(q), curBilling = quoteBillingStatus(q);
+    var c = q.clientSnapshot || {};
+    var html = '<div class="card qp-panel">';
+    html += '<div class="qp-head"><div style="min-width:0;">';
+    html += '<div class="qp-title"><h2>'+esc(q.quoteNumber)+'</h2>'+spQuoteStatusBadge(curProd)+' '+spQuoteBillingBadge(curBilling)+'</div>';
+    html += '<div class="qp-meta">'+esc(c.name||'—')+' · '+fmtMoney(q.sellingPriceTotal)+(q.validUntil?' · valid until '+fmtDate(q.validUntil):'')+'</div>';
+    html += '<div class="qp-meta">Cost '+fmtMoney(q.totalCost)+' · Profit '+fmtMoney(q.profit)+' · Margin '+(Number(q.profitMargin)||0).toFixed(1)+'%</div>';
+    html += '</div><div class="actions-row">';
+    if(q.items && q.items.length) html += '<button class="btn btn-sm" data-nav="newSpQuote" data-edit-id="'+q.id+'">Edit</button>';
+    else html += '<button class="btn btn-sm" data-edit-quote="'+q.id+'">Edit in Calculator</button>';
+    html += '<button class="btn btn-sm" data-duplicate-quote="'+q.id+'">Duplicate</button>';
+    html += '<button class="btn btn-sm" data-nav="spQuoteView" data-id="'+q.id+'">Open</button>';
+    html += '<button class="btn btn-sm btn-primary" data-download-quote-pdf="'+q.id+'"'+(quotePdfBusy===q.id?' disabled':'')+'>'+(quotePdfBusy===q.id?'Preparing PDF…':'Download PDF')+'</button>';
+    html += '</div></div>';
+    if(q.convertedToInvoiceNumber) html += '<div class="banner" style="margin:0 0 14px;">Invoiced as <strong>&nbsp;'+esc(q.convertedToInvoiceNumber)+'</strong>.</div>';
+
+    html += '<div class="qp-step-label">Production</div><div class="qp-stepper">' + QUOTE_PROD_STATUSES.map(function(st){
+      var on = curProd === st;
+      return '<button type="button" class="fchip'+(on?' on':'')+'" data-set-quote-prod-status="'+st+'" data-quote-id="'+q.id+'"'+(on?' disabled aria-pressed="true"':'')+'>'+st+'</button>';
+    }).join('') + '</div>';
+    html += '<div class="qp-step-label">Billing</div><div class="qp-stepper">' + QUOTE_BILLING_STATUSES.map(function(st){
+      var on = curBilling === st;
+      return '<button type="button" class="fchip'+(on?' on':'')+'" data-set-quote-billing-status="'+st+'" data-quote-id="'+q.id+'"'+(on?' disabled aria-pressed="true"':'')+'>'+st+'</button>';
+    }).join('') + '</div>';
+
+    html += renderSpQuoteSheet(q);
     html += '</div>';
     return html;
   }
@@ -3751,79 +3848,42 @@
       if(!el) return;
       el.addEventListener('change', function(){ quoteFilter[key] = parse ? parse(this.value) : this.value; render(); });
     };
-    bind('qf-status','status'); bind('qf-billing','billingStatus'); bind('qf-client','clientId'); bind('qf-printer','printerId');
+    bind('qf-client','clientId'); bind('qf-printer','printerId');
     bind('qf-from','from'); bind('qf-to','to'); bind('qf-min-profit','minProfit'); bind('qf-max-profit','maxProfit');
     var clearBtn = document.getElementById('qf-clear-btn');
     if(clearBtn) clearBtn.addEventListener('click', function(){
       quoteFilter = { status:'', billingStatus:'', clientId:'', printerId:'', minProfit:'', maxProfit:'', from:'', to:'' };
       render();
     });
+    var more = document.getElementById('qf-more');
+    if(more) more.addEventListener('toggle', function(){ quoteMoreFiltersOpen = more.open; });
+    document.querySelectorAll('[data-qf-status]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var v = btn.getAttribute('data-qf-status');
+        quoteFilter.status = v;
+        if(!v) quoteFilter.billingStatus = ''; // "All" clears both quick filters
+        render();
+      });
+    });
+    document.querySelectorAll('[data-qf-billing]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var v = btn.getAttribute('data-qf-billing');
+        quoteFilter.billingStatus = quoteFilter.billingStatus === v ? '' : v; // click again to turn off
+        render();
+      });
+    });
+    document.querySelectorAll('.qp-row').forEach(function(row){
+      row.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); quotePreviewId = row.getAttribute('data-preview-quote'); render(); }
+      });
+    });
   }
 
-  function renderSpQuoteView(){
-    var q = spQuotes.find(function(x){ return x.id === view.params.id; });
-    if(!q) return '<div class="empty"><p>That quote could not be found.</p></div>';
+  // The client-facing quote sheet (what the PDF/print looks like) — shared by the full quote
+  // view and the preview panel beside the Quotes list.
+  function renderSpQuoteSheet(q){
     var c = q.clientSnapshot || {};
-
-    var html = '<div class="doc-toolbar no-print">';
-    html += '<div class="actions-row">';
-    html += '<button class="btn" data-nav="spquotes">← Back</button>';
-    if(q.items && q.items.length){
-      // A manual quote (its own line-items table) is edited in the same multi-line form it was
-      // created in — go()/data-edit-id already know how to reload a manualQuoteDraft from an
-      // existing quote (see loadManualQuoteDraftFrom), the same mechanism the document editor
-      // uses for "Edit" on an invoice/quote.
-      html += '<button class="btn" data-nav="newSpQuote" data-edit-id="'+q.id+'">Edit</button>';
-    } else {
-      // Only a single-job quote (built in the Calculator, or an old-style manual quote from
-      // before it had its own line-items table) can round-trip through "Edit in Calculator" —
-      // the Calculator has no way to represent several line items at once.
-      html += '<button class="btn" data-edit-quote="'+q.id+'">Edit in Calculator</button>';
-    }
-    html += '<button class="btn" data-duplicate-quote="'+q.id+'">Duplicate</button>';
-    html += '<button class="btn btn-primary" data-download-quote-pdf="'+q.id+'"'+(quotePdfBusy===q.id?' disabled':'')+'>'+(quotePdfBusy===q.id?'Preparing PDF…':'Download PDF')+'</button>';
-    html += '<button class="btn" onclick="window.print()">Print</button>';
-    if(uiConfirm === 'spquote-'+q.id){
-      html += ' <span class="confirm-inline">Delete this quote? <button class="btn btn-sm btn-danger" data-confirm-delete-quote="'+q.id+'">Yes</button><button class="btn btn-sm" data-cancel-confirm="1">No</button></span>';
-    } else {
-      html += '<button class="btn btn-ghost btn-danger" data-ask-delete-quote="'+q.id+'">Delete</button>';
-    }
-    html += '</div>';
-    var curProd = quoteProdStatus(q), curBilling = quoteBillingStatus(q);
-    html += '<div class="hint" style="margin-bottom:4px;">Production status</div>';
-    html += '<div class="status-actions">' + QUOTE_PROD_STATUSES.map(function(s){
-      var active = curProd === s;
-      return '<button class="btn btn-sm'+(active?' btn-primary':'')+'" data-set-quote-prod-status="'+s+'" data-quote-id="'+q.id+'"'+(active?' disabled':'')+'>'+s+'</button>';
-    }).join('') + '</div>';
-    html += '<div class="hint" style="margin:10px 0 4px;">Billing status <span style="font-weight:400;">— tracked separately, e.g. a deposit can be invoiced while still printing</span></div>';
-    html += '<div class="status-actions">' + QUOTE_BILLING_STATUSES.map(function(s){
-      var active = curBilling === s;
-      return '<button class="btn btn-sm'+(active?' btn-primary':'')+'" data-set-quote-billing-status="'+s+'" data-quote-id="'+q.id+'"'+(active?' disabled':'')+'>'+s+'</button>';
-    }).join('') + '</div>';
-    html += '</div>';
-
-    var finishDate = estimatedFinishDate(q);
-    html += '<div class="card card-pad no-print" style="margin-bottom:18px;">';
-    html += '<h3 style="font-size:14px; margin-bottom:14px; color:var(--ink-soft);">Production</h3>';
-    html += '<div class="field-row">';
-    html += '<div class="field"><label>Start date</label><input type="date" id="quote-start-date" value="'+esc(q.startDate||'')+'"></div>';
-    html += '<div class="field"><label>Estimated finish <span style="font-weight:400; color:var(--ink-faint);">— continuous printing</span></label><input type="text" value="'+esc(finishDate ? fmtDate(finishDate) : (q.startDate ? '—' : 'Set a start date')) +'" readonly></div>';
-    html += '</div>';
-    if(curProd==='Accepted' || curProd==='Printing'){
-      html += '<p class="hint">Track completed units on the <a href="javascript:void(0)" data-nav="worksheet">Work Sheet</a>.</p>';
-    }
-    html += '</div>';
-
-    if(q.convertedToInvoiceNumber) html += '<div class="banner no-print">This quote was invoiced as <strong>&nbsp;'+esc(q.convertedToInvoiceNumber)+'</strong>.</div>';
-
-    var sm = statusMeta(curProd==='Cancelled' ? 'red' : (q.profitMargin >= (spSettings.minimumMarginPct||0) ? 'green' : (q.profitMargin > 0 ? 'yellow' : 'red')));
-    html += '<div class="grid grid-4" style="margin-bottom:18px;">' +
-      statCard('Total cost', fmtMoney(q.totalCost), '') +
-      statCard('Selling price', fmtMoney(q.sellingPriceTotal), 'accent') +
-      statCard('Profit', fmtMoney(q.profit), q.profit>=0?'':'warn') +
-      statCard('Margin', q.profitMargin.toFixed(1)+'%', '') +
-      '</div>';
-
+    var html = '';
     html += '<div class="sheet-wrap"><div class="sheet">';
     html += '<div class="sheet-head">';
     html += '<div>';
@@ -3871,6 +3931,74 @@
 
     html += '<div class="sheet-foot">Thank you — ' + esc(SP_BRAND_NAME) + '</div>';
     html += '</div></div>';
+
+    return html;
+  }
+  function renderSpQuoteView(){
+    var q = spQuotes.find(function(x){ return x.id === view.params.id; });
+    if(!q) return '<div class="empty"><p>That quote could not be found.</p></div>';
+    var c = q.clientSnapshot || {};
+
+    var html = '<div class="doc-toolbar no-print">';
+    html += '<div class="actions-row">';
+    html += '<button class="btn" data-nav="spquotes">← Back</button>';
+    if(q.items && q.items.length){
+      // A manual quote (its own line-items table) is edited in the same multi-line form it was
+      // created in — go()/data-edit-id already know how to reload a manualQuoteDraft from an
+      // existing quote (see loadManualQuoteDraftFrom), the same mechanism the document editor
+      // uses for "Edit" on an invoice/quote.
+      html += '<button class="btn" data-nav="newSpQuote" data-edit-id="'+q.id+'">Edit</button>';
+    } else {
+      // Only a single-job quote (built in the Calculator, or an old-style manual quote from
+      // before it had its own line-items table) can round-trip through "Edit in Calculator" —
+      // the Calculator has no way to represent several line items at once.
+      html += '<button class="btn" data-edit-quote="'+q.id+'">Edit in Calculator</button>';
+    }
+    html += '<button class="btn" data-duplicate-quote="'+q.id+'">Duplicate</button>';
+    html += '<button class="btn btn-primary" data-download-quote-pdf="'+q.id+'"'+(quotePdfBusy===q.id?' disabled':'')+'>'+(quotePdfBusy===q.id?'Preparing PDF…':'Download PDF')+'</button>';
+    html += '<button class="btn" onclick="window.print()">Print</button>';
+    if(uiConfirm === 'spquote-'+q.id){
+      html += ' <span class="confirm-inline">Delete this quote? <button class="btn btn-sm btn-danger" data-confirm-delete-quote="'+q.id+'">Yes</button><button class="btn btn-sm" data-cancel-confirm="1">No</button></span>';
+    } else {
+      html += '<button class="btn btn-ghost btn-danger" data-ask-delete-quote="'+q.id+'">Delete</button>';
+    }
+    html += '</div>';
+    var curProd = quoteProdStatus(q), curBilling = quoteBillingStatus(q);
+    html += '<div class="hint" style="margin-bottom:4px;">Production status</div>';
+    html += '<div class="status-actions">' + QUOTE_PROD_STATUSES.map(function(s){
+      var active = curProd === s;
+      return '<button class="fchip'+(active?' on':'')+'" data-set-quote-prod-status="'+s+'" data-quote-id="'+q.id+'"'+(active?' disabled':'')+'>'+s+'</button>';
+    }).join('') + '</div>';
+    html += '<div class="hint" style="margin:10px 0 4px;">Billing status <span style="font-weight:400;">— tracked separately, e.g. a deposit can be invoiced while still printing</span></div>';
+    html += '<div class="status-actions">' + QUOTE_BILLING_STATUSES.map(function(s){
+      var active = curBilling === s;
+      return '<button class="fchip'+(active?' on':'')+'" data-set-quote-billing-status="'+s+'" data-quote-id="'+q.id+'"'+(active?' disabled':'')+'>'+s+'</button>';
+    }).join('') + '</div>';
+    html += '</div>';
+
+    var finishDate = estimatedFinishDate(q);
+    html += '<div class="card card-pad no-print" style="margin-bottom:18px;">';
+    html += '<h3 style="font-size:14px; margin-bottom:14px; color:var(--ink-soft);">Production</h3>';
+    html += '<div class="field-row">';
+    html += '<div class="field"><label>Start date</label><input type="date" id="quote-start-date" value="'+esc(q.startDate||'')+'"></div>';
+    html += '<div class="field"><label>Estimated finish <span style="font-weight:400; color:var(--ink-faint);">— continuous printing</span></label><input type="text" value="'+esc(finishDate ? fmtDate(finishDate) : (q.startDate ? '—' : 'Set a start date')) +'" readonly></div>';
+    html += '</div>';
+    if(curProd==='Accepted' || curProd==='Printing'){
+      html += '<p class="hint">Track completed units on the <a href="javascript:void(0)" data-nav="worksheet">Work Sheet</a>.</p>';
+    }
+    html += '</div>';
+
+    if(q.convertedToInvoiceNumber) html += '<div class="banner no-print">This quote was invoiced as <strong>&nbsp;'+esc(q.convertedToInvoiceNumber)+'</strong>.</div>';
+
+    var sm = statusMeta(curProd==='Cancelled' ? 'red' : (q.profitMargin >= (spSettings.minimumMarginPct||0) ? 'green' : (q.profitMargin > 0 ? 'yellow' : 'red')));
+    html += '<div class="grid grid-4" style="margin-bottom:18px;">' +
+      statCard('Total cost', fmtMoney(q.totalCost), '') +
+      statCard('Selling price', fmtMoney(q.sellingPriceTotal), 'accent') +
+      statCard('Profit', fmtMoney(q.profit), q.profit>=0?'':'warn') +
+      statCard('Margin', q.profitMargin.toFixed(1)+'%', '') +
+      '</div>';
+
+    html += renderSpQuoteSheet(q);
 
     html += renderFilamentNeededCard(q.filamentLines, q.totalFilamentCostedG);
 
@@ -4594,7 +4722,7 @@
     html += '<div style="margin-top:18px;"><button type="submit" class="btn btn-primary">Save numbering</button></div>';
     html += '</form></div>';
 
-    html += '<p class="hint" style="margin-top:14px;">Invoice numbers are shared with Charl Engelbrecht, since both businesses draw from one sequence. Address, email and phone are also shared — edit those from the Charl Engelbrecht side (use the switch-business button in the top bar) → Settings.</p>';
+    html += '<p class="hint" style="margin-top:14px;">Invoice numbers are shared with Charl Engelbrecht, since both businesses draw from one sequence. Address, email and phone are also shared — edit those from the Charl Engelbrecht side (use the business switcher at the top of the sidebar) → Settings.</p>';
     return html;
   }
   function field(name,label,value,type){
@@ -5545,6 +5673,9 @@
 
     var chooseWsEl = e.target.closest('[data-choose-workspace]');
     if(chooseWsEl){ chooseWorkspace(chooseWsEl.getAttribute('data-choose-workspace')); return; }
+
+    var previewRow = e.target.closest('[data-preview-quote]');
+    if(previewRow){ quotePreviewId = previewRow.getAttribute('data-preview-quote'); render(); return; }
 
     var navEl = e.target.closest('[data-nav]');
     if(navEl){
